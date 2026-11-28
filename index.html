@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PC Builder Clicker / パソコン資金クリッカー</title>
+<style>
+  body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background-color: #121212;
+    color: #ffffff;
+    text-align: center;
+    margin: 0;
+    padding: 20px;
+    user-select: none;
+  }
+  .header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    max-width: 600px;
+    margin: 0 auto 20px;
+  }
+  .lang-btn {
+    background: #333;
+    color: #fff;
+    border: 1px solid #555;
+    padding: 8px 14px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-weight: bold;
+  }
+  .lang-btn:hover { background: #444; }
+  .container {
+    max-width: 600px;
+    margin: 0 auto;
+    background: #1e1e1e;
+    padding: 25px;
+    border-radius: 12px;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.5);
+  }
+  .score-box {
+    font-size: 2.2em;
+    font-weight: bold;
+    color: #00e676;
+    margin: 10px 0;
+  }
+  .sub-stats {
+    color: #aaa;
+    font-size: 0.95em;
+    margin-bottom: 20px;
+  }
+  .click-btn {
+    background: linear-gradient(135deg, #00c853, #009624);
+    color: white;
+    border: none;
+    padding: 25px 40px;
+    font-size: 1.5em;
+    font-weight: bold;
+    border-radius: 50px;
+    cursor: pointer;
+    box-shadow: 0 6px 0 #00600f;
+    transition: transform 0.05s;
+    margin-bottom: 25px;
+  }
+  .click-btn:active {
+    transform: translateY(4px);
+    box-shadow: 0 2px 0 #00600f;
+  }
+  .shop {
+    text-align: left;
+    margin-top: 20px;
+  }
+  .shop-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: #2a2a2a;
+    padding: 12px 15px;
+    margin-bottom: 10px;
+    border-radius: 8px;
+  }
+  .buy-btn {
+    background: #2979ff;
+    color: white;
+    border: none;
+    padding: 10px 16px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-weight: bold;
+  }
+  .buy-btn:disabled {
+    background: #555;
+    cursor: not-allowed;
+  }
+  /* 収益化（広告・支援リンク）用スペース */
+  .monetize-area {
+    margin-top: 30px;
+    padding: 15px;
+    border: 1px dashed #666;
+    border-radius: 8px;
+    background: #181818;
+    font-size: 0.9em;
+    color: #bbb;
+  }
+  .support-link {
+    display: inline-block;
+    margin-top: 10px;
+    padding: 8px 16px;
+    background: #ff9100;
+    color: #000;
+    text-decoration: none;
+    font-weight: bold;
+    border-radius: 6px;
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div id="game-title" style="font-weight:bold; font-size:1.2em;">💻 PC資金クリッカー</div>
+  <button class="lang-btn" onclick="toggleLang()" id="lang-btn">English / 日本語</button>
+</div>
+
+<div class="container">
+  <div id="goal-text" style="color:#ffd740; font-weight:bold;">目標：Roblox開発用ハイスペックPCを手に入れろ！</div>
+  <div class="score-box">$<span id="money">0</span></div>
+  <div class="sub-stats">
+    <span id="cpc-label">1クリック:</span> $<span id="cpc">1</span> | 
+    <span id="cps-label">自動収入/秒:</span> $<span id="cps">0</span>
+  </div>
+
+  <button class="click-btn" onclick="clickWork()" id="click-btn">💻 コードを書く (+$1)</button>
+
+  <div class="shop">
+    <h3 id="shop-title">アップグレード（仕組み化）</h3>
+    
+    <div class="shop-item">
+      <div>
+        <strong id="item1-name">中古キーボード</strong> (<span id="item1-count">0</span>)<br>
+        <small id="item1-desc">クリック単価 +$1</small>
+      </div>
+      <button class="buy-btn" id="buy1" onclick="buyItem(1)">$<span id="cost1">15</span></button>
+    </div>
+
+    <div class="shop-item">
+      <div>
+        <strong id="item2-name">自動化スクリプト</strong> (<span id="item2-count">0</span>)<br>
+        <small id="item2-desc">毎秒 +$2 自動収入</small>
+      </div>
+      <button class="buy-btn" id="buy2" onclick="buyItem(2)">$<span id="cost2">50</span></button>
+    </div>
+
+    <div class="shop-item">
+      <div>
+        <strong id="item3-name">海外向けミニゲーム公開</strong> (<span id="item3-count">0</span>)<br>
+        <small id="item3-desc">毎秒 +$15 自動収入</small>
+      </div>
+      <button class="buy-btn" id="buy3" onclick="buyItem(3)">$<span id="cost3">300</span></button>
+    </div>
+  </div>
+
+  <!-- 収益化・広告配置スペース -->
+  <div class="monetize-area">
+    <div id="ad-label">[ ここにGoogle AdSenseや海外ゲーム広告バナーを配置 ]</div>
+    <a href="#" class="support-link" id="support-btn" target="_blank">☕ 開発者のPC購入を支援する (Ko-fi / itch.io)</a>
+  </div>
+</div>
+
+<script>
+  let lang = 'ja';
+  let money = 0;
+  let cpc = 1;
+  let cps = 0;
+
+  let items = {
+    1: { count: 0, cost: 15, power: 1, type: 'click' },
+    2: { count: 0, cost: 50, power: 2, type: 'auto' },
+    3: { count: 0, cost: 300, power: 15, type: 'auto' }
+  };
+
+  const textData = {
+    ja: {
+      title: "💻 PC資金クリッカー",
+      goal: "目標：Roblox開発用ハイスペックPCを手に入れろ！",
+      cpcLabel: "1クリック:",
+      cpsLabel: "自動収入/秒:",
+      clickBtn: (v) => `💻 コードを書く (+$${v})`,
+      shopTitle: "アップグレード（仕組み化）",
+      item1Name: "中古キーボード",
+      item1Desc: "クリック単価 +$1",
+      item2Name: "自動化スクリプト",
+      item2Desc: "毎秒 +$2 自動収入",
+      item3Name: "海外向けミニゲーム公開",
+      item3Desc: "毎秒 +$15 自動収入",
+      adLabel: "[ ここにGoogle AdSenseや海外ゲーム広告バナーを配置 ]",
+      supportBtn: "☕ 開発者のPC購入を支援する (Ko-fi / itch.io)"
+    },
+    en: {
+      title: "💻 PC Builder Clicker",
+      goal: "Goal: Save up for a High-Spec PC for Roblox Dev!",
+      cpcLabel: "Per Click:",
+      cpsLabel: "Auto/Sec:",
+      clickBtn: (v) => `💻 Write Code (+$${v})`,
+      shopTitle: "Upgrades (Automation)",
+      item1Name: "Used Keyboard",
+      item1Desc: "+$1 per click",
+      item2Name: "Auto Script",
+      item2Desc: "+$2 auto income/sec",
+      item3Name: "Global Mini-Game",
+      item3Desc: "+$15 auto income/sec",
+      adLabel: "[ Place Google AdSense or Web Game Ad Banner Here ]",
+      supportBtn: "☕ Support Dev's New PC Fund (Ko-fi / itch.io)"
+    }
+  };
+
+  function toggleLang() {
+    lang = (lang === 'ja') ? 'en' : 'ja';
+    updateUI();
+  }
+
+  function clickWork() {
+    money += cpc;
+    updateUI();
+  }
+
+  function buyItem(id) {
+    let item = items[id];
+    if (money >= item.cost) {
+      money -= item.cost;
+      item.count++;
+      if (item.type === 'click') cpc += item.power;
+      if (item.type === 'auto') cps += item.power;
+      item.cost = Math.floor(item.cost * 1.4);
+      updateUI();
+    }
+  }
+
+  function updateUI() {
+    const t = textData[lang];
+    document.getElementById('game-title').innerText = t.title;
+    document.getElementById('goal-text').innerText = t.goal;
+    document.getElementById('cpc-label').innerText = t.cpcLabel;
+    document.getElementById('cps-label').innerText = t.cpsLabel;
+    document.getElementById('click-btn').innerText = t.clickBtn(cpc);
+    document.getElementById('shop-title').innerText = t.shopTitle;
+
+    document.getElementById('item1-name').innerText = t.item1Name;
+    document.getElementById('item1-desc').innerText = t.item1Desc;
+    document.getElementById('item2-name').innerText = t.item2Name;
+    document.getElementById('item2-desc').innerText = t.item2Desc;
+    document.getElementById('item3-name').innerText = t.item3Name;
+    document.getElementById('item3-desc').innerText = t.item3Desc;
+
+    document.getElementById('ad-label').innerText = t.adLabel;
+    document.getElementById('support-btn').innerText = t.supportBtn;
+
+    document.getElementById('money').innerText = money.toLocaleString();
+    document.getElementById('cpc').innerText = cpc.toLocaleString();
+    document.getElementById('cps').innerText = cps.toLocaleString();
+
+    for (let i = 1; i <= 3; i++) {
+      document.getElementById(`item${i}-count`).innerText = items[i].count;
+      document.getElementById(`cost${i}`).innerText = items[i].cost.toLocaleString();
+      document.getElementById(`buy${i}`).disabled = (money < items[i].cost);
+    }
+  }
+
+  // 毎秒の自動収入処理
+  setInterval(() => {
+    if (cps > 0) {
+      money += cps;
+      updateUI();
+    }
+  }, 1000);
+
+  // ローカルストレージへの自動セーブ（5秒ごと）
+  setInterval(() => {
+    localStorage.setItem('pcClickerSave', JSON.stringify({ money, cpc, cps, items }));
+  }, 5000);
+
+  // 起動時にセーブデータを読み込み
+  window.onload = () => {
+    const saved = localStorage.getItem('pcClickerSave');
+    if (saved) {
+      const data = JSON.parse(saved);
+      money = data.money || 0;
+      cpc = data.cpc || 1;
+      cps = data.cps || 0;
+      if (data.items) items = data.items;
+    }
+    updateUI();
+  };
+</script>
+</body>
+</html>
