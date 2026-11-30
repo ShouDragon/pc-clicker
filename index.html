@@ -2,293 +2,505 @@
 <html lang="ja">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>PC Builder Clicker / パソコン資金クリッカー</title>
 <style>
+  * { box-sizing: border-box; }
   body {
-    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-    background-color: #121212;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    background: radial-gradient(circle at top, #1b2432, #0d1117);
     color: #ffffff;
     text-align: center;
     margin: 0;
-    padding: 20px;
+    padding: 15px;
     user-select: none;
+    overflow-x: hidden;
   }
   .header {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    max-width: 600px;
-    margin: 0 auto 20px;
+    max-width: 550px;
+    margin: 0 auto 15px;
+  }
+  .badge {
+    background: #238636;
+    color: #fff;
+    font-size: 0.75em;
+    padding: 4px 10px;
+    border-radius: 20px;
+    font-weight: bold;
   }
   .lang-btn {
-    background: #333;
-    color: #fff;
-    border: 1px solid #555;
+    background: #21262d;
+    color: #c9d1d9;
+    border: 1px solid #30363d;
     padding: 8px 14px;
-    border-radius: 6px;
+    border-radius: 8px;
     cursor: pointer;
     font-weight: bold;
+    font-size: 0.85em;
   }
-  .lang-btn:hover { background: #444; }
+  .lang-btn:active { background: #30363d; }
+
   .container {
-    max-width: 600px;
+    max-width: 550px;
     margin: 0 auto;
-    background: #1e1e1e;
-    padding: 25px;
-    border-radius: 12px;
-    box-shadow: 0 4px 15px rgba(0,0,0,0.5);
+    background: rgba(22, 27, 34, 0.95);
+    padding: 20px;
+    border-radius: 16px;
+    border: 1px solid #30363d;
+    box-shadow: 0 8px 30px rgba(0,0,0,0.6);
   }
-  .score-box {
-    font-size: 2.2em;
+
+  /* 目標達成ゲージ */
+  .goal-box {
+    background: #0d1117;
+    padding: 12px;
+    border-radius: 10px;
+    border: 1px solid #30363d;
+    margin-bottom: 15px;
+  }
+  .goal-title {
+    color: #ffd740;
     font-weight: bold;
+    font-size: 0.9em;
+    margin-bottom: 8px;
+  }
+  .progress-bg {
+    background: #21262d;
+    height: 16px;
+    border-radius: 10px;
+    overflow: hidden;
+    position: relative;
+  }
+  .progress-fill {
+    background: linear-gradient(90deg, #00c853, #64dd17, #ffd740);
+    height: 100%;
+    width: 0%;
+    transition: width 0.2s ease;
+  }
+  .progress-text {
+    font-size: 0.8em;
+    color: #8b949e;
+    margin-top: 5px;
+  }
+
+  .score-box {
+    font-size: 2.6em;
+    font-weight: 800;
     color: #00e676;
-    margin: 10px 0;
+    text-shadow: 0 0 15px rgba(0, 230, 118, 0.4);
+    margin: 5px 0;
   }
   .sub-stats {
-    color: #aaa;
-    font-size: 0.95em;
-    margin-bottom: 20px;
+    color: #8b949e;
+    font-size: 0.9em;
+    margin-bottom: 18px;
   }
+
+  /* メインタップボタン */
   .click-btn {
-    background: linear-gradient(135deg, #00c853, #009624);
+    width: 100%;
+    max-width: 320px;
+    background: linear-gradient(135deg, #00c853, #008e3a);
     color: white;
     border: none;
-    padding: 25px 40px;
-    font-size: 1.5em;
+    padding: 22px 20px;
+    font-size: 1.3em;
     font-weight: bold;
     border-radius: 50px;
     cursor: pointer;
-    box-shadow: 0 6px 0 #00600f;
+    box-shadow: 0 6px 0 #005020, 0 10px 20px rgba(0, 200, 83, 0.3);
     transition: transform 0.05s;
-    margin-bottom: 25px;
+    margin-bottom: 20px;
+    touch-action: manipulation;
   }
   .click-btn:active {
     transform: translateY(4px);
-    box-shadow: 0 2px 0 #00600f;
+    box-shadow: 0 2px 0 #005020;
   }
-  .shop {
-    text-align: left;
-    margin-top: 20px;
+
+  /* ショップエリア */
+  .shop { text-align: left; margin-top: 10px; }
+  .shop h3 {
+    font-size: 1.05em;
+    border-bottom: 1px solid #30363d;
+    padding-bottom: 8px;
+    margin-bottom: 12px;
+    color: #c9d1d9;
   }
   .shop-item {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    background: #2a2a2a;
-    padding: 12px 15px;
+    background: #21262d;
+    padding: 12px;
     margin-bottom: 10px;
-    border-radius: 8px;
+    border-radius: 10px;
+    border: 1px solid #30363d;
   }
+  .item-info strong { font-size: 0.95em; color: #fff; }
+  .item-info small { color: #8b949e; font-size: 0.8em; }
   .buy-btn {
-    background: #2979ff;
+    background: #1f6feb;
     color: white;
     border: none;
-    padding: 10px 16px;
-    border-radius: 6px;
+    padding: 10px 14px;
+    border-radius: 8px;
     cursor: pointer;
     font-weight: bold;
+    min-width: 85px;
+    font-size: 0.9em;
   }
+  .buy-btn:active:not(:disabled) { transform: scale(0.96); }
   .buy-btn:disabled {
-    background: #555;
+    background: #30363d;
+    color: #6e7681;
     cursor: not-allowed;
   }
-  /* 収益化（広告・支援リンク）用スペース */
+
+  /* 収益化・支援リンクエリア */
   .monetize-area {
-    margin-top: 30px;
+    margin-top: 25px;
     padding: 15px;
-    border: 1px dashed #666;
-    border-radius: 8px;
-    background: #181818;
-    font-size: 0.9em;
-    color: #bbb;
+    border: 1px dashed #484f58;
+    border-radius: 12px;
+    background: #0d1117;
+    font-size: 0.85em;
+    color: #8b949e;
+    line-height: 1.5;
   }
   .support-link {
-    display: inline-block;
-    margin-top: 10px;
-    padding: 8px 16px;
-    background: #ff9100;
+    display: block;
+    margin-top: 12px;
+    padding: 12px;
+    background: linear-gradient(135deg, #ff9100, #ff6d00);
     color: #000;
     text-decoration: none;
     font-weight: bold;
-    border-radius: 6px;
+    border-radius: 8px;
+    font-size: 1em;
+    box-shadow: 0 4px 12px rgba(255, 145, 0, 0.3);
+  }
+
+  /* 飛び出す数字アニメーション */
+  .floating-num {
+    position: fixed;
+    color: #69f0ae;
+    font-weight: bold;
+    font-size: 1.3em;
+    pointer-events: none;
+    animation: floatUp 0.8s ease-out forwards;
+    z-index: 999;
+    text-shadow: 0 2px 4px rgba(0,0,0,0.8);
+  }
+  @keyframes floatUp {
+    0% { opacity: 1; transform: translateY(0) scale(1); }
+    100% { opacity: 0; transform: translateY(-60px) scale(1.2); }
+  }
+
+  /* ゴール達成モーダル（祝福画面） */
+  .modal-overlay {
+    display: none;
+    position: fixed;
+    top: 0; left: 0; width: 100%; height: 100%;
+    background: rgba(0,0,0,0.85);
+    z-index: 1000;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+  }
+  .modal-box {
+    background: #161b22;
+    border: 2px solid #ffd740;
+    border-radius: 16px;
+    padding: 25px;
+    max-width: 420px;
+    width: 100%;
+    text-align: center;
+    box-shadow: 0 0 30px rgba(255, 215, 64, 0.4);
+  }
+  .modal-btn {
+    background: #00c853;
+    color: #fff;
+    border: none;
+    padding: 14px 20px;
+    font-size: 1em;
+    font-weight: bold;
+    border-radius: 10px;
+    cursor: pointer;
+    width: 100%;
+    margin-top: 15px;
   }
 </style>
 </head>
 <body>
 
 <div class="header">
-  <div id="game-title" style="font-weight:bold; font-size:1.2em;">💻 PC資金クリッカー</div>
+  <div>
+    <span id="game-title" style="font-weight:bold; font-size:1.1em;">💻 PC資金クリッカー</span>
+    <span class="badge" id="lap-badge">Lv.1</span>
+  </div>
   <button class="lang-btn" onclick="toggleLang()" id="lang-btn">English / 日本語</button>
 </div>
 
 <div class="container">
-  <div id="goal-text" style="color:#ffd740; font-weight:bold;">目標：Roblox開発用ハイスペックPCを手に入れろ！</div>
+  <!-- 目標達成ゲージ -->
+  <div class="goal-box">
+    <div class="goal-title" id="goal-text">🎯 目標：Roblox開発用PC購入 ($1,500)</div>
+    <div class="progress-bg">
+      <div class="progress-fill" id="progress-fill"></div>
+    </div>
+    <div class="progress-text" id="progress-text">0% 達成 ($0 / $1,500)</div>
+  </div>
+
   <div class="score-box">$<span id="money">0</span></div>
   <div class="sub-stats">
-    <span id="cpc-label">1クリック:</span> $<span id="cpc">1</span> | 
+    <span id="cpc-label">1タップ:</span> $<span id="cpc">1</span> | 
     <span id="cps-label">自動収入/秒:</span> $<span id="cps">0</span>
   </div>
 
-  <button class="click-btn" onclick="clickWork()" id="click-btn">💻 コードを書く (+$1)</button>
+  <button class="click-btn" onclick="clickWork(event)" id="click-btn">💻 コードを書く (+$1)</button>
 
   <div class="shop">
-    <h3 id="shop-title">アップグレード（仕組み化）</h3>
-    
-    <div class="shop-item">
-      <div>
-        <strong id="item1-name">中古キーボード</strong> (<span id="item1-count">0</span>)<br>
-        <small id="item1-desc">クリック単価 +$1</small>
-      </div>
-      <button class="buy-btn" id="buy1" onclick="buyItem(1)">$<span id="cost1">15</span></button>
-    </div>
-
-    <div class="shop-item">
-      <div>
-        <strong id="item2-name">自動化スクリプト</strong> (<span id="item2-count">0</span>)<br>
-        <small id="item2-desc">毎秒 +$2 自動収入</small>
-      </div>
-      <button class="buy-btn" id="buy2" onclick="buyItem(2)">$<span id="cost2">50</span></button>
-    </div>
-
-    <div class="shop-item">
-      <div>
-        <strong id="item3-name">海外向けミニゲーム公開</strong> (<span id="item3-count">0</span>)<br>
-        <small id="item3-desc">毎秒 +$15 自動収入</small>
-      </div>
-      <button class="buy-btn" id="buy3" onclick="buyItem(3)">$<span id="cost3">300</span></button>
-    </div>
+    <h3 id="shop-title">⚡ アップグレード（仕組み化・設備投資）</h3>
+    <div id="shop-list"></div>
   </div>
 
-  <!-- 収益化・広告配置スペース -->
+  <!-- 収益化・支援リンクスペース -->
   <div class="monetize-area">
-    <div id="ad-label">[ ここにGoogle AdSenseや海外ゲーム広告バナーを配置 ]</div>
-    <a href="#" class="support-link" id="support-btn" target="_blank">☕ 開発者のPC購入を支援する (Ko-fi / itch.io)</a>
+    <div id="story-note">📱 容量ギリギリの古いiPhone 11から開発中！あなたの応援が新しい大画面iPhoneとRoblox開発用PCに繋がります。</div>
+    <a href="https://ko-fi.com/shoudragon" class="support-link" 
+id="support-btn" target="_blank" rel="noopener noreferrer">☕ 開発者のPC購入を支援する (Ko-fi)</a>
+  </div>
+</div>
+
+<!-- ゴール達成時の祝福ポップアップ -->
+<div class="modal-overlay" id="clear-modal">
+  <div class="modal-box">
+    <div style="font-size: 3em;">🎉💻🚀</div>
+    <h2 id="modal-title" style="color:#ffd740; margin:10px 0;">目標達成！新PCゲット！</h2>
+    <p id="modal-desc" style="color:#c9d1d9; font-size:0.95em; line-height:1.5;">
+      ついにRoblox開発用のハイスペックPCを手に入れました！<br>
+      次は「Robloxクリエイター編（全収入アップ）」へ進めます！
+    </p>
+    <a href="https://ko-fi.com/shoudragon" class="support-link" id="modal-support-btn" target="_blank" 
+rel="noopener noreferrer">☕ 開発者を応援する (Ko-fi)</a>
+    <button class="modal-btn" onclick="startNextLap()" id="modal-btn">🔥 収入アップで次のステージへ！</button>
   </div>
 </div>
 
 <script>
+  // ==========================================
+    // ★Ko-fiの専用支援URL（3箇所すべて統一済み）
+  const SUPPORT_URL = "https://ko-fi.com/shoudragon"; 
+  // 
+==========================================
+
   let lang = 'ja';
   let money = 0;
   let cpc = 1;
   let cps = 0;
+  let lap = 1;
+  let goalAmount = 1500;
+  let goalReached = false;
 
-  let items = {
-    1: { count: 0, cost: 15, power: 1, type: 'click' },
-    2: { count: 0, cost: 50, power: 2, type: 'auto' },
-    3: { count: 0, cost: 300, power: 15, type: 'auto' }
-  };
+  const defaultItems = [
+    { id: 1, count: 0, cost: 15, power: 1, type: 'click', jaName: "中古キーボード", jaDesc: "タップ単価 +$1", enName: "Used Keyboard", enDesc: "+$1 per tap" },
+    { id: 2, count: 0, cost: 50, power: 2, type: 'auto', jaName: "自動化スクリプト", jaDesc: "毎秒 +$2 自動収入", enName: "Auto Script", enDesc: "+$2 auto/sec" },
+    { id: 3, count: 0, cost: 150, power: 5, type: 'click', jaName: "デュアルモニター", jaDesc: "タップ単価 +$5", enName: "Dual Monitor", enDesc: "+$5 per tap" },
+    { id: 4, count: 0, cost: 350, power: 12, type: 'auto', jaName: "海外向けミニゲーム", jaDesc: "毎秒 +$12 自動収入", enName: "Global Mini-Game", enDesc: "+$12 auto/sec" },
+    { id: 5, count: 0, cost: 700, power: 25, type: 'auto', jaName: "高性能GPUパーツ", jaDesc: "毎秒 +$25 自動収入", enName: "High-End GPU", enDesc: "+$25 auto/sec" },
+    { id: 6, count: 0, cost: 1100, power: 20, type: 'click', jaName: "Roblox Studio習得", jaDesc: "タップ単価 +$20", enName: "Roblox Studio Skill", enDesc: "+$20 per tap" },
+    { id: 7, count: 0, cost: 2500, power: 100, type: 'auto', jaName: "初Robloxゲーム公開", jaDesc: "毎秒 +$100 自動収入", enName: "First Roblox Hit", enDesc: "+$100 auto/sec" }
+  ];
+
+  let items = JSON.parse(JSON.stringify(defaultItems));
 
   const textData = {
     ja: {
       title: "💻 PC資金クリッカー",
-      goal: "目標：Roblox開発用ハイスペックPCを手に入れろ！",
-      cpcLabel: "1クリック:",
+      lapBadge: (l) => `Lv.${l} (${l}倍速)`,
+      goal: (g) => `🎯 目標：Roblox開発用PC購入 ($${g.toLocaleString()})`,
+      progress: (p, m, g) => `${p}% 達成 ($${m.toLocaleString()} / $${g.toLocaleString()})`,
+      cpcLabel: "1タップ:",
       cpsLabel: "自動収入/秒:",
-      clickBtn: (v) => `💻 コードを書く (+$${v})`,
-      shopTitle: "アップグレード（仕組み化）",
-      item1Name: "中古キーボード",
-      item1Desc: "クリック単価 +$1",
-      item2Name: "自動化スクリプト",
-      item2Desc: "毎秒 +$2 自動収入",
-      item3Name: "海外向けミニゲーム公開",
-      item3Desc: "毎秒 +$15 自動収入",
-      adLabel: "[ ここにGoogle AdSenseや海外ゲーム広告バナーを配置 ]",
-      supportBtn: "☕ 開発者のPC購入を支援する (Ko-fi / itch.io)"
+      clickBtn: (v) => `💻 コードを書く (+$${v.toLocaleString()})`,
+      shopTitle: "⚡ アップグレード（仕組み化・設備投資）",
+      storyNote: "📱 容量ギリギリの古いiPhone 11から開発中！あなたの応援が新しい大画面iPhoneとRoblox開発用PCに繋がります。",
+      supportBtn: "☕ 開発者のPC購入を支援する (Ko-fi)",
+      modalSupportBtn: "☕ 開発者を応援する (Ko-fi)",
+      modalTitle: "目標達成！新PCゲット！",
+      modalDesc: "ついにRoblox開発用のハイスペックPCを手に入れました！<br>次は「Robloxクリエイター編（全収入アップ）」へ進めます！",
+      modalBtn: "🔥 収入アップで次のステージへ！"
     },
     en: {
       title: "💻 PC Builder Clicker",
-      goal: "Goal: Save up for a High-Spec PC for Roblox Dev!",
-      cpcLabel: "Per Click:",
+      lapBadge: (l) => `Lv.${l} (${l}x Boost)`,
+      goal: (g) => `🎯 Goal: Buy Roblox Dev PC ($${g.toLocaleString()})`,
+      progress: (p, m, g) => `${p}% Complete ($${m.toLocaleString()} / $${g.toLocaleString()})`,
+      cpcLabel: "Per Tap:",
       cpsLabel: "Auto/Sec:",
-      clickBtn: (v) => `💻 Write Code (+$${v})`,
-      shopTitle: "Upgrades (Automation)",
-      item1Name: "Used Keyboard",
-      item1Desc: "+$1 per click",
-      item2Name: "Auto Script",
-      item2Desc: "+$2 auto income/sec",
-      item3Name: "Global Mini-Game",
-      item3Desc: "+$15 auto income/sec",
-      adLabel: "[ Place Google AdSense or Web Game Ad Banner Here ]",
-      supportBtn: "☕ Support Dev's New PC Fund (Ko-fi / itch.io)"
+      clickBtn: (v) => `💻 Write Code (+$${v.toLocaleString()})`,
+      shopTitle: "⚡ Upgrades (Automation & Gear)",
+      storyNote: "📱 Developing on an old iPhone 11 with almost no storage left! Your support helps buy a new big-screen iPhone and a PC for Roblox creation.",
+      supportBtn: "☕ Support Dev's New PC Fund (Ko-fi)",
+      modalSupportBtn: "☕ Support the Developer (Ko-fi)",
+      modalTitle: "Goal Reached! New PC Unlocked!",
+      modalDesc: "You finally got a high-spec PC for Roblox development!<br>Ready for the next stage with boosted income!",
+      modalBtn: "🔥 Advance to Next Stage!"
     }
   };
 
   function toggleLang() {
     lang = (lang === 'ja') ? 'en' : 'ja';
+    renderShop();
     updateUI();
   }
 
-  function clickWork() {
-    money += cpc;
+  function clickWork(e) {
+    const gain = cpc * lap;
+    money += gain;
+    spawnFloatingNumber(e, `+$${gain.toLocaleString()}`);
+    checkGoal();
     updateUI();
+  }
+
+  function spawnFloatingNumber(e, text) {
+    const el = document.createElement('div');
+    el.className = 'floating-num';
+    el.innerText = text;
+    const x = e && e.clientX ? e.clientX : window.innerWidth / 2;
+    const y = e && e.clientY ? e.clientY : window.innerHeight / 2;
+    el.style.left = (x - 20 + (Math.random() * 40 - 20)) + 'px';
+    el.style.top = (y - 30) + 'px';
+    document.body.appendChild(el);
+    setTimeout(() => el.remove(), 800);
   }
 
   function buyItem(id) {
-    let item = items[id];
-    if (money >= item.cost) {
+    const item = items.find(i => i.id === id);
+    if (item && money >= item.cost) {
       money -= item.cost;
       item.count++;
       if (item.type === 'click') cpc += item.power;
       if (item.type === 'auto') cps += item.power;
-      item.cost = Math.floor(item.cost * 1.4);
+      item.cost = Math.floor(item.cost * 1.45);
+      renderShop();
       updateUI();
     }
+  }
+
+  function checkGoal() {
+    if (!goalReached && money >= goalAmount) {
+      goalReached = true;
+      document.getElementById('clear-modal').style.display = 'flex';
+    }
+  }
+
+  function startNextLap() {
+    lap++;
+    goalAmount = goalAmount * 5;
+    goalReached = false;
+    document.getElementById('clear-modal').style.display = 'none';
+    updateUI();
+  }
+
+  function renderShop() {
+    const list = document.getElementById('shop-list');
+    list.innerHTML = '';
+    items.forEach(item => {
+      const name = lang === 'ja' ? item.jaName : item.enName;
+      const desc = lang === 'ja' ? item.jaDesc : item.enDesc;
+      const div = document.createElement('div');
+      div.className = 'shop-item';
+      div.innerHTML = `
+        <div class="item-info">
+          <strong>${name}</strong> <span style="color:#58a6ff;">(${item.count})</span><br>
+          <small>${desc}</small>
+        </div>
+        <button class="buy-btn" id="buy-${item.id}" onclick="buyItem(${item.id})">$${item.cost.toLocaleString()}</button>
+      `;
+      list.appendChild(div);
+    });
   }
 
   function updateUI() {
     const t = textData[lang];
     document.getElementById('game-title').innerText = t.title;
-    document.getElementById('goal-text').innerText = t.goal;
+    document.getElementById('lap-badge').innerText = t.lapBadge(lap);
+    document.getElementById('goal-text').innerText = t.goal(goalAmount);
+
+    const pct = Math.min(100, Math.floor((money / goalAmount) * 100));
+    document.getElementById('progress-fill').style.width = pct + '%';
+    document.getElementById('progress-text').innerText = t.progress(pct, money, goalAmount);
+
     document.getElementById('cpc-label').innerText = t.cpcLabel;
     document.getElementById('cps-label').innerText = t.cpsLabel;
-    document.getElementById('click-btn').innerText = t.clickBtn(cpc);
+    document.getElementById('click-btn').innerText = t.clickBtn(cpc * lap);
     document.getElementById('shop-title').innerText = t.shopTitle;
+    document.getElementById('story-note').innerText = t.storyNote;
 
-    document.getElementById('item1-name').innerText = t.item1Name;
-    document.getElementById('item1-desc').innerText = t.item1Desc;
-    document.getElementById('item2-name').innerText = t.item2Name;
-    document.getElementById('item2-desc').innerText = t.item2Desc;
-    document.getElementById('item3-name').innerText = t.item3Name;
-    document.getElementById('item3-desc').innerText = t.item3Desc;
+    const supportBtn = document.getElementById('support-btn');
+    supportBtn.innerText = t.supportBtn;
+    supportBtn.href = SUPPORT_URL;
 
-    document.getElementById('ad-label').innerText = t.adLabel;
-    document.getElementById('support-btn').innerText = t.supportBtn;
+    const modalSupportBtn = document.getElementById('modal-support-btn');
+    modalSupportBtn.innerText = t.modalSupportBtn;
+    modalSupportBtn.href = SUPPORT_URL;
+
+    document.getElementById('modal-title').innerText = t.modalTitle;
+    document.getElementById('modal-desc').innerHTML = t.modalDesc;
+    document.getElementById('modal-btn').innerText = t.modalBtn;
 
     document.getElementById('money').innerText = money.toLocaleString();
-    document.getElementById('cpc').innerText = cpc.toLocaleString();
-    document.getElementById('cps').innerText = cps.toLocaleString();
+    document.getElementById('cpc').innerText = (cpc * lap).toLocaleString();
+    document.getElementById('cps').innerText = (cps * lap).toLocaleString();
 
-    for (let i = 1; i <= 3; i++) {
-      document.getElementById(`item${i}-count`).innerText = items[i].count;
-      document.getElementById(`cost${i}`).innerText = items[i].cost.toLocaleString();
-      document.getElementById(`buy${i}`).disabled = (money < items[i].cost);
-    }
+    items.forEach(item => {
+      const btn = document.getElementById(`buy-${item.id}`);
+      if (btn) btn.disabled = (money < item.cost);
+    });
   }
 
-  // 毎秒の自動収入処理
   setInterval(() => {
     if (cps > 0) {
-      money += cps;
+      money += (cps * lap);
+      checkGoal();
       updateUI();
     }
   }, 1000);
 
-  // ローカルストレージへの自動セーブ（5秒ごと）
   setInterval(() => {
-    localStorage.setItem('pcClickerSave', JSON.stringify({ money, cpc, cps, items }));
+    localStorage.setItem('pcClickerV2Save', JSON.stringify({
+      money,
+      cpc,
+      cps,
+      lap,
+      goalAmount,
+      goalReached,
+      items
+    }));
   }, 5000);
 
-  // 起動時にセーブデータを読み込み
   window.onload = () => {
-    const saved = localStorage.getItem('pcClickerSave');
+    const saved = localStorage.getItem('pcClickerV2Save');
     if (saved) {
-      const data = JSON.parse(saved);
-      money = data.money || 0;
-      cpc = data.cpc || 1;
-      cps = data.cps || 0;
-      if (data.items) items = data.items;
+      try {
+        const data = JSON.parse(saved);
+        money = data.money || 0;
+        cpc = data.cpc || 1;
+        cps = data.cps || 0;
+        lap = data.lap || 1;
+        goalAmount = data.goalAmount || 1500;
+        goalReached = data.goalReached || false;
+        if (data.items) items = data.items;
+      } catch (e) {
+        console.error("Save data load error:", e);
+      }
     }
+    renderShop();
     updateUI();
   };
 </script>
